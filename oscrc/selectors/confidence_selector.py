@@ -16,7 +16,7 @@ class ConfidenceSelector:
     """Rule-based selector scores from softmax (frozen at stream time)."""
 
     def __init__(self, score_type: str = "max_softmax"):
-        if score_type not in {"max_softmax", "negative_entropy", "margin"}:
+        if score_type not in {"max_softmax", "negative_entropy", "margin", "atypicality"}:
             raise ValueError(f"Unknown score_type={score_type}")
         self.score_type = score_type
 
@@ -28,6 +28,12 @@ class ConfidenceSelector:
             eps = 1e-12
             ent = float(-(p * np.log(p + eps)).sum())
             return float(-ent)
+        if self.score_type == "atypicality":
+            # Higher when distribution is flat / second mass is large (non-confidence signal)
+            s = np.sort(p)
+            if s.size < 2:
+                return float(s[-1])
+            return float(s[-2])
         # margin: top1 - top2
         s = np.sort(p)
         return float(s[-1] - s[-2]) if s.size >= 2 else float(s[-1])

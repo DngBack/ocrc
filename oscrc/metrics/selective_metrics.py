@@ -3,6 +3,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from oscrc.metrics.augrc import compute_augrc
+from oscrc.metrics.recovery import recovery_delay_stats
+
 
 def rolling_mean(x: np.ndarray, window: int) -> np.ndarray:
     x = np.asarray(x, dtype=np.float64)
@@ -38,13 +41,25 @@ def summarize_stream(df: pd.DataFrame, *, alpha: float, eps: float = 0.02, risk_
             vals.append(float(chunk.mean()))
         violation_rate = float(np.mean([v > alpha + eps for v in vals])) if vals else 0.0
 
-    return {
+    sub = df.loc[acc_mask & df["loss"].notna(), ["selector_score", "loss"]]
+    if len(sub) > 0:
+        augrc = compute_augrc(sub["selector_score"].to_numpy(), sub["loss"].to_numpy())
+    else:
+        augrc = 0.0
+    rec = recovery_delay_stats(df, alpha=alpha, risk_window=risk_window)
+
+    out = {
         "selective_risk": selective_risk,
         "acceptance_rate": acceptance_rate,
         "generalized_risk": generalized_risk,
         "avg_set_size_accepted": avg_set_size,
         "alarm_rate": alarm_rate,
         "window_violation_rate": violation_rate,
+        "augrc": float(augrc),
+        "mean_recovery_delay": float(rec["mean_recovery_delay"]),
+        "max_recovery_delay": float(rec["max_recovery_delay"]),
+        "n_regime_shifts": float(rec["n_shifts"]),
         "n": float(n),
         "n_accepted": float(n_acc),
     }
+    return out

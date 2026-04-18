@@ -1,0 +1,54 @@
+# Stronger synthetic stress (selection + multi-shift) (P1-C)
+seed: 0
+experiment_name: synthetic_selection_stress
+
+data:
+  type: synthetic
+  drift_mode: selection_stress
+  dim: 8
+  n_train: 5000
+  n_calib: 2000
+  n_stream: 6000
+  drift_period: 450
+  shift_strength: 1.4
+  label_shift_strength: 1.0
+  concept_rotation_deg: 30.0
+  noise_std: 0.42
+
+model:
+  type: tabular_mlp
+  hidden: 96
+  num_classes: 2
+  train_epochs: 45
+  batch_size: 256
+  lr: 0.001
+
+stream:
+  score_type: max_softmax
+  eta_init: 0.28
+  scheduler_window: 150
+  scheduler_risk_high: 0.1
+  scheduler_increase: 0.02
+  scheduler_decay: 0.001
+  aci_gamma: 2.0
+  aci_window: 60
+
+calibration:
+  alpha: 0.1
+  lambda_grid: [0.01, 0.02, 0.03, 0.05, 0.08, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+  window_size: 350
+  strict_min_size: 90
+  strict_n_bins: 8
+  weighted_decay: 0.994
+  weighted_similarity_beta: 2.5
+
+monitoring:
+  martingale_beta: 0.05
+  alarm_threshold: 45.0
+  alarm_min_updates: 25
+  safe_eta_boost: 0.1
+  safe_lambda_cap: 0.32
+  safe_cooldown: 100
+
+paths:
+  output_root: outputs

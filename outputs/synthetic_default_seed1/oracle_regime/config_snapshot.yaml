@@ -1,0 +1,73 @@
+seed: 1
+experiment_name: synthetic_default_seed1
+data:
+  type: synthetic
+  drift_mode: full
+  dim: 8
+  n_train: 4000
+  n_calib: 1500
+  n_stream: 5000
+  drift_period: 800
+  shift_strength: 1.2
+  label_shift_strength: 0.8
+  concept_rotation_deg: 25.0
+  noise_std: 0.35
+  enable_covariate_drift: true
+  enable_label_shift: true
+  enable_concept_drift: true
+model:
+  type: tabular_mlp
+  hidden: 64
+  num_classes: 2
+  train_epochs: 40
+  batch_size: 256
+  lr: 0.001
+stream:
+  score_type: max_softmax
+  eta_init: 0.35
+  scheduler_window: 200
+  scheduler_risk_high: 0.12
+  scheduler_increase: 0.015
+  scheduler_decay: 0.0008
+  aci_gamma: 1.5
+  aci_window: 80
+calibration:
+  alpha: 0.1
+  lambda_grid:
+  - 0.01
+  - 0.02
+  - 0.03
+  - 0.05
+  - 0.08
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  - 0.35
+  - 0.4
+  - 0.45
+  - 0.5
+  - 0.55
+  - 0.6
+  - 0.65
+  - 0.7
+  - 0.75
+  - 0.8
+  - 0.85
+  - 0.9
+  - 0.95
+  window_size: 400
+  strict_min_size: 80
+  strict_n_bins: 8
+  weighted_decay: 0.995
+  weighted_similarity_beta: 2.0
+monitoring:
+  martingale_beta: 0.05
+  alarm_threshold: 50.0
+  alarm_min_updates: 30
+  safe_eta_boost: 0.08
+  safe_lambda_cap: 0.35
+  safe_cooldown: 120
+paths:
+  output_root: outputs

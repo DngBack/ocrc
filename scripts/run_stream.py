@@ -11,8 +11,6 @@ _REPO = Path(__file__).resolve().parent.parent
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-import numpy as np
-
 from oscrc.calibration.online_crc import OnlineCRC
 from oscrc.data.cifar10c_stream import Cifar10CStreamConfig, build_cifar10c_like_stream
 from oscrc.data.electricity_stream import ElectricityConfig, build_electricity_stream
@@ -48,6 +46,7 @@ def _load_data_and_model(cfg: dict, meta_path: Path):
             enable_covariate_drift=bool(cfg["data"].get("enable_covariate_drift", True)),
             enable_label_shift=bool(cfg["data"].get("enable_label_shift", True)),
             enable_concept_drift=bool(cfg["data"].get("enable_concept_drift", True)),
+            drift_mode=str(cfg["data"].get("drift_mode", "full")),
         )
         data = SyntheticStreamBuilder(scfg).build()
         m = TabularMLP.load(meta_path.parent / "model.pt")
@@ -119,7 +118,22 @@ def _build_runner(cfg: dict, method: str, pred: PredictorWrapper):
         martingale=martingale,
         drift_alarm=drift,
         safe_mode=safe,
+        always_accept=(method == "no_selection"),
+        aci_gamma=float(stream.get("aci_gamma", 0.0)),
+        aci_window=int(stream.get("aci_window", 50)),
     )
+
+
+ALL_METHODS = [
+    "naive",
+    "window",
+    "strict",
+    "weighted",
+    "weighted_monitor",
+    "oracle_regime",
+    "aci_style",
+    "no_selection",
+]
 
 
 def main() -> None:
@@ -139,7 +153,7 @@ def main() -> None:
         raise FileNotFoundError(f"Missing {meta_path}; run scripts/train_base.py first")
 
     data, pred = _load_data_and_model(cfg, meta_path)
-    methods = ["naive", "window", "strict", "weighted", "weighted_monitor"] if args.method == "all" else [args.method]
+    methods = ALL_METHODS if args.method == "all" else [args.method]
 
     for method in methods:
         runner = _build_runner(cfg, method, pred)

@@ -16,6 +16,9 @@ LOG_COLUMNS = [
     "set_size",
     "subset_size",
     "ess",
+    "subset_avg_recency",
+    "subset_avg_similarity",
+    "weight_concentration",
     "martingale_value",
     "alarm",
     "safe_mode",
@@ -23,6 +26,7 @@ LOG_COLUMNS = [
     "used_fallback_subset",
     "p_value",
     "weighted_miss_aux",
+    "alpha_effective",
 ]
 
 

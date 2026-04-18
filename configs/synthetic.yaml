@@ -3,6 +3,7 @@ experiment_name: synthetic_default
 
 data:
   type: synthetic
+  drift_mode: full   # full | covariate | concept | recurring | selection_stress
   dim: 8
   n_train: 4000
   n_calib: 1500
@@ -31,6 +32,8 @@ stream:
   scheduler_risk_high: 0.12
   scheduler_increase: 0.015
   scheduler_decay: 0.0008
+  aci_gamma: 1.5
+  aci_window: 80
 
 calibration:
   alpha: 0.1

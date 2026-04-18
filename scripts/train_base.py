@@ -51,6 +51,7 @@ def main() -> None:
             enable_covariate_drift=bool(cfg["data"].get("enable_covariate_drift", True)),
             enable_label_shift=bool(cfg["data"].get("enable_label_shift", True)),
             enable_concept_drift=bool(cfg["data"].get("enable_concept_drift", True)),
+            drift_mode=str(cfg["data"].get("drift_mode", "full")),
         )
         data = SyntheticStreamBuilder(scfg).build()
         model_cfg = cfg["model"]
