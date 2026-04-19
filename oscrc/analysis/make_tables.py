@@ -56,12 +56,15 @@ def export_tables(input_dir: str | Path, out_dir: str | Path, *, alpha: float = 
     for p in sorted(input_dir.rglob("stream_log.csv")):
         df = pd.read_csv(p)
         method = p.parent.name
+        experiment = p.parent.parent.name
         summ = summarize_stream(df, alpha=alpha)
+        summ["experiment"] = experiment
         summ["method"] = method
         summ["file"] = str(p)
         summaries.append(summ)
 
         ss = _subset_calibration_stats(df)
+        ss["experiment"] = experiment
         ss["method"] = method
         ss["file"] = str(p)
         subset_rows.append(ss)
@@ -70,7 +73,7 @@ def export_tables(input_dir: str | Path, out_dir: str | Path, *, alpha: float = 
         reg_dir.mkdir(parents=True, exist_ok=True)
         if "regime_id" in df.columns:
             reg = summarize_by_regime(df, alpha=alpha)
-            reg.to_csv(reg_dir / f"regime_{method}.csv", index=False)
+            reg.to_csv(reg_dir / f"regime_{experiment}__{method}.csv", index=False)
 
     out = pd.DataFrame(summaries)
     p1 = out_dir / "main_results.csv"

@@ -1,0 +1,5 @@
+regime_id,selective_risk,acceptance_rate,avg_set_size,alarm_count,n
+0,0.08375,0.5,1.6475,0,1600
+1,0.07,0.5,1.6375,0,1600
+2,0.09375,0.64,1.5859375,0,1000
+3,0.0,0.0,0.0,0,800

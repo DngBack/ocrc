@@ -59,6 +59,8 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
     for p in sorted(input_dir.rglob("stream_log.csv")):
         df = pd.read_csv(p)
         method = p.parent.name
+        experiment = p.parent.parent.name
+        slug = f"{experiment}__{method}"
         t = df["t"].to_numpy()
         regime = df["regime_id"].to_numpy() if "regime_id" in df.columns else np.zeros(len(df))
 
@@ -67,11 +69,11 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
         _shade_regimes(ax, t, regime)
         ax.plot(t, r, color="C0", label="rolling selective risk")
         ax.axhline(alpha, color="k", linestyle="--", label=f"alpha={alpha}")
-        ax.set_title(f"Rolling selective risk (regime-shaded) — {method}")
+        ax.set_title(f"Rolling selective risk — {experiment} / {method}")
         ax.set_xlabel("t")
         ax.legend(loc="upper right")
         fig.tight_layout()
-        outp = out_dir / f"rolling_risk_regime_{method}.png"
+        outp = out_dir / f"rolling_risk_regime_{slug}.png"
         fig.savefig(outp, dpi=150)
         plt.close(fig)
         paths.append(outp)
@@ -81,10 +83,10 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
         _shade_regimes(ax, t, regime)
         ax.plot(t, ma, color="C1", label=f"acceptance MA (w={max(5, min(window, 50))})")
         ax.set_ylim(-0.05, 1.05)
-        ax.set_title(f"Acceptance moving average — {method}")
+        ax.set_title(f"Acceptance MA — {experiment} / {method}")
         ax.legend()
         fig.tight_layout()
-        outp2 = out_dir / f"acceptance_ma_regime_{method}.png"
+        outp2 = out_dir / f"acceptance_ma_regime_{slug}.png"
         fig.savefig(outp2, dpi=150)
         plt.close(fig)
         paths.append(outp2)
@@ -96,10 +98,10 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
             ax.plot(t, df["subset_size"].where(acc), color="C2", label="subset_size")
             if "ess" in df.columns:
                 ax.plot(t, df["ess"].where(acc), color="C3", alpha=0.8, label="ESS")
-            ax.set_title(f"Calibration subset / ESS — {method}")
+            ax.set_title(f"Calibration subset / ESS — {experiment} / {method}")
             ax.legend()
             fig.tight_layout()
-            outp3 = out_dir / f"subset_ess_{method}.png"
+            outp3 = out_dir / f"subset_ess_{slug}.png"
             fig.savefig(outp3, dpi=150)
             plt.close(fig)
             paths.append(outp3)
@@ -109,9 +111,9 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
         ax.plot(accs, risks, marker="o", ms=3)
         ax.set_xlabel("acceptance rate (virtual)")
         ax.set_ylabel("generalized risk (virtual)")
-        ax.set_title(f"Risk–acceptance frontier — {method}")
+        ax.set_title(f"Risk–acceptance frontier — {experiment} / {method}")
         fig.tight_layout()
-        outp4 = out_dir / f"frontier_{method}.png"
+        outp4 = out_dir / f"frontier_{slug}.png"
         fig.savefig(outp4, dpi=150)
         plt.close(fig)
         paths.append(outp4)
@@ -123,9 +125,9 @@ def export_figures(input_dir: str | Path, out_dir: str | Path, *, alpha: float =
             ax[1].plot(df["t"], df["alarm"].astype(int), color="C3", label="alarm")
             ax[1].set_ylabel("alarm")
             ax[1].set_xlabel("t")
-            fig.suptitle(f"Alarm timeline — {method}")
+            fig.suptitle(f"Alarm timeline — {experiment} / {method}")
             fig.tight_layout()
-            outp5 = out_dir / f"alarm_timeline_{method}.png"
+            outp5 = out_dir / f"alarm_timeline_{slug}.png"
             fig.savefig(outp5, dpi=150)
             plt.close(fig)
             paths.append(outp5)
